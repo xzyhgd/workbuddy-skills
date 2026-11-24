@@ -21,8 +21,9 @@ agent_created: true
    - `partial`：继续可用能力，在结论中列出降级范围；
    - `needs_setup`：只说明当前请求缺失的必需项，等待配置后重新检查；
    - `unavailable`：区分登录、权限、网络、服务或数据故障，按 `@references/setup-guide.md` 的降级规则处理。
-3. 遇到 Qrator、Captcha、307 后转 403、滑块或人机挑战时，立即停止自动化读取，保持人工浏览器会话，等待用户手动完成验证。不得反复重试、换代理、求解挑战或关闭 TLS 校验。
-4. 加载与当前任务对应的材料：
+3. 在搜索框 / 筛选框 / 查询词输入框输入内容后，先等待页面异步渲染完成再取数（详见 `@references/source-playbook.md`「输入后等待异步加载」）；未等待即见的空结果标 `unavailable_zero`，不得当 `true_zero`。若等待中出现人机挑战则转下条处理。
+4. 遇到 Qrator、Captcha、307 后转 403、滑块或人机挑战时，立即停止自动化读取，保持人工浏览器会话，等待用户手动完成验证。不得反复重试、换代理、求解挑战或关闭 TLS 校验。
+5. 加载与当前任务对应的材料：
    - 评分与决策：`@references/scoring-rubric.md`
    - 证据包：`@references/evidence-schema.md`
    - 数据源、样本与访问受限：`@references/source-playbook.md`
