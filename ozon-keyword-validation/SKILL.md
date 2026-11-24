@@ -1,7 +1,7 @@
 ---
 name: ozon-keyword-validation
 description: "用于将本店 Ozon SKU 的俄语词做站内搜索查询与 Yandex Wordstat 双源验证；当用户说“把店里 SKU 的词跑一遍”“这个 Ozon 词是真需求吗”“按上次规则复跑关键词”时使用。"
-version: 1.1.0
+version: 1.1.1
 agent_created: true
 ---
 
@@ -21,15 +21,16 @@ agent_created: true
    - `partial`：继续已就绪的功能，输出中标注降级范围；
    - `needs_setup`：只展示本次缺失的必需条件，等待用户配置后重检；
    - `unavailable`：按 `@references/setup-guide.md` 的恢复和降级规则处理。
-3. 严格使用只读路径和操作。Ozon API 仅允许由受信任宿主向 `https://api-seller.ozon.ru/v3/product/list` 和 `https://api-seller.ozon.ru/v3/product/info/list` 发起最小只读请求；绝不要求用户粘贴凭据，也不在输出中回显凭据。
-4. 使用人工浏览器读取 Ozon 或 Wordstat 时，先观察页面。遇到登录失效、人机验证、307 后转 403、Qrator、Captcha、滑块或页面限制公告时，停止自动化读取；不换代理、不解挑战、不改浏览器/扩展设置、不关闭 TLS 校验。等待用户在自己的浏览器中处理，或转为用户提供的截图与导出材料。
-5. 在用户确认的项目目录内建立一次运行目录。默认目录名为 `ozon-keyword-pipeline/`；只能在该目录中写入数据、证据、进度与阻断记录。未获确认不得写入任何个人目录或系统目录。
-6. 加载与当前步骤对应的材料：
+3. 在 Ozon 搜索框、Wordstat 查询框或筛选框输入词后，**先等待异步渲染完成再取数**（加载指示消失、结果行数变化或数据实际出现）；未等待即见的空白/0 行不得当真零值，标 `UNVERIFIED` 或 `no_exact_match` 并等加载完成后复核。若等待中出现人机验证则转第 5 条停止处理。详见 `@references/source-playbook.md`「输入后等待异步渲染」。
+4. 严格使用只读路径和操作。Ozon API 仅允许由受信任宿主向 `https://api-seller.ozon.ru/v3/product/list` 和 `https://api-seller.ozon.ru/v3/product/info/list` 发起最小只读请求；绝不要求用户粘贴凭据，也不在输出中回显凭据。
+5. 使用人工浏览器读取 Ozon 或 Wordstat 时，先观察页面。遇到登录失效、人机验证、307 后转 403、Qrator、Captcha、滑块或页面限制公告时，停止自动化读取；不换代理、不解挑战、不改浏览器/扩展设置、不关闭 TLS 校验。等待用户在自己的浏览器中处理，或转为用户提供的截图与导出材料。
+6. 在用户确认的项目目录内建立一次运行目录。默认目录名为 `ozon-keyword-pipeline/`；只能在该目录中写入数据、证据、进度与阻断记录。未获确认不得写入任何个人目录或系统目录。
+7. 加载与当前步骤对应的材料：
    - 数据列与证据关联：`@references/data-schema.md`
    - 冻结判定规则：`@references/decision-rules.md`
    - 数据源、截图与失败处理：`@references/source-playbook.md`
    - 换词复跑 SOP：`@references/rerun-sop.md`
-7. 遇到口径不明、窗口不可核验、页面路径不确定或需要用户在自己的浏览器确认时，立即停下，把已取得的证据与可选项列给用户检查；没有得到明确决定前，不进入判定、不猜数值、不替用户选路径。
+8. 遇到口径不明、窗口不可核验、页面路径不确定或需要用户在自己的浏览器确认时，立即停下，把已取得的证据与可选项列给用户检查；没有得到明确决定前，不进入判定、不猜数值、不替用户选路径。
 
 ## 全局证据规则
 

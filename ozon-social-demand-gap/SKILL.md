@@ -1,7 +1,7 @@
 ---
 name: ozon-social-demand-gap
 description: "This skill should be used when researching product opportunities, supply gaps, buyer pain points, pricing, or SKU priorities for Ozon Russia, especially 3D-printing printers, consumables, accessories, and adjacent aftermarket categories. It enforces a verifiable workflow so that low review counts are not mistaken for genuine white space."
-version: 2.38.0
+version: 2.38.1
 display_name: "Ozon 社媒—供给缺口反向选品"
 display_name_en: "Ozon Social Demand-Gap Sourcing"
 visibility: "public"
@@ -71,6 +71,14 @@ agent_created: true
 在进行 Ozon 或外部平台数据采集时：
 1. 凡遇到 Qrator 访问控制（307 重定向链）、`abt_data`、滑块验证码（Captcha）或人机挑战时，**立即中止自动化脚本或工具调用，禁止反复重试、禁止切换代理、禁止强行破解或破坏 TLS 校验**。
 2. **处理流程**：保持已打开的人工浏览器窗口置顶，输出明确提示，挂起任务通知用户在浏览器中手动完成人机验证；待用户在会话中确认完成后，再恢复后续读取，防止账号被风控或会话污染。
+
+### 总则 G：输入后等待异步渲染再取数（2026-11-24 新增，最高优先级）
+在 Ozon 后台、前台 PDP、Wordstat 或供应商平台的搜索框 / 筛选框 / 查询词输入框输入内容后，**必须等待页面异步渲染完成再取数**：
+1. **判据**：加载指示消失、结果行数变化或数据实际出现后才可读；输入后立刻看到的空白、骨架屏或 0 行大多是尚未返回，**不得当真零值**。
+2. **零值口径**：未等待即读到的空结果一律标 `unavailable_zero` / `UNVERIFIED`，禁止写成「无需求 / 无成交 / 无此规格」；等待后仍为空，再按对照词与筛选条件复核零值状态（与总则 A 可证伪优先、避坑 43 React 防抖等待一致）。
+3. **记录**：证据四要素中补「输入值 + 输入时间 + 等待时长 + 首次可见数据时间 + 等待前后行数变化」，截图须同时含查询词与结果区，便于复算。
+4. **与总则 F 的边界**：正常渲染延迟属可等待；等待中一旦出现 307 自增参数、403、Qrator、`abt_data`、Captcha 或滑块等**人机挑战，立即停止**，不得误当「还没加载完」继续轮询。
+5. 本总则适用于所有会「输入→等数据」的取证场景，优先级高于任何把即时空值当结论的经验规则。
 
 #### 现役口径表（唯一真相；本次取数日 2026-11-18，A 级；上一取数日 2026-11-11）
 
@@ -3261,6 +3269,7 @@ v2.11.0 写「比例扣项合计 17,38%（三单加权）→ `K=0,8262`」。**�
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| **2.38.1** | **2026-11-24** | **新增总则 G「输入后等待异步渲染再取数」**：搜索/筛选/查询词输入框输入后必须等加载指示消失、行数变化或数据出现再读；未等待即见的空值标 `unavailable_zero` / `UNVERIFIED`，不得写成无需求/无成交/无规格；证据四要素补「输入值+输入时间+等待时长+首次可见数据时间+前后行数变化」；与总则 F 划界——渲染延迟可等，人机挑战立即停、不得误当未加载完继续轮询。与 ozon-product-research / ozon-keyword-validation 三 skill 口径一致。 |
 | **2.38.0** | **2026-11-19** | **T+1 回补复核 + 汇率跟踪不换值**：11-18 首查 0 accrual 次日回补 10 行（含第二笔 11 月 POSTING，`unit_number=69516820-0523-2`、3 件、`seller_price=1654 ₽` × 3 = `sale_amount=4962 ₽`、`commission_ratio=0.140000` 第三次确认），**证明末日 0 是时点快照不是事实**；推广费累计 `5 405,91 → 5 719,60 ₽`（按现役 FX ≈¥464,3；11 月窗口 2 064,68 ₽），11 月成交 2 张 POSTING 均无广告归因字段 ⇒ 仍不得配成 CPA；PBOC 11-19 读数 `12,3552` 对现役 `12,3188` 仅 +0,30%，**未达 1% 阈值且 11-25 复核日未到，现役 FX / §6 净利 / K / OGL / 选品定级 / 试投参数全部不变**。同步 `references/scoring-rubric.md` 与 `CPA试投方案.md`。 |
 | **2.37.0** | **2026-11-18** | **统一为唯一 G0–G5 可证伪门禁**：G0 合规、G1 需求真实性、G2 同生态位可进入性、G3 产品/兼容/包装/履约可交付性、G4 乐观/基准/保守情景经济与首测全损预算、G5 D0/D7/D28 真实校准；P0/P1/P2 改为门禁后的最终状态。旧「四道闸门 / 闸门 0–5 / 五道熔断」统一退役为历史取证映射，不得再并行判定；重写最低交付格式为 G0–G5 状态、证据、覆盖/零值状态、反证、证据包与校准要求。同步 `references/scoring-rubric.md`、`references/evidence-schema.md` 与用户全局记忆。 |
 | 2.6.0 | 2026-11-04 | 新增闸门 5 品牌与合规（P1S 热端案例）。 |
