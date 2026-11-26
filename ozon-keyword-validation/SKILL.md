@@ -1,7 +1,7 @@
 ---
 name: ozon-keyword-validation
 description: "用于将本店 Ozon SKU 的俄语词做站内搜索查询与 Yandex Wordstat 双源验证；当用户说“把店里 SKU 的词跑一遍”“这个 Ozon 词是真需求吗”“按上次规则复跑关键词”时使用。"
-version: 1.1.1
+version: 1.2.0
 agent_created: true
 ---
 
@@ -41,7 +41,10 @@ agent_created: true
 5. 默认显示的“最近 7 天”或“最近 30 天”不是窗口证据。必须读取页面可见日期范围或导出元数据；看不到起止日期时标 `window_dates_unverified`，该行不得进入最终判定。
 6. 同一关键词同一来源连续失败 3 次，停止该来源的该词处理，写入 `BLOCKED.md` 并继续其他词。不得无限重试。
 7. Ozon 站内只读入口固定为 `https://seller.ozonru.cn/app/analytics/what-to-sell/all-queries`（国际站 `https://seller.ozon.ru/app/analytics/what-to-sell/all-queries`）。`/app/analytics/search-queries` 不是本报表入口，主区域空白时应停止并改用正确入口，不得在错误页面继续抄数。
-8. Ozon 站内仅精确命中查询词的那一行可抄录；返回相似长尾词或空结果时写 `no_exact_match`，不得挪用邻近行数值。
+7b. **母词词族法（2026-11-26 新增）**：后台是「全部词出现」匹配，多词查询会过度收窄（`фильтр bambu lab h2d` 只剩 1 行）。只输入 1 个最稳母词（`bambu`/`ptfe`/`h2c`/`дымоуловитель`），一次拉回同族 8–50 行；不同词形取最高真实主词，不相加。母词查询同样要校验 `q`、周期、首行。新会话首个词可能返回全站热词表（`q` 为空），必须作废。
+7c. **输入纪律（2026-11-26 新增）**：DOM 点 input → CTRL+A → `cua_type` 真实键盘输入 → 等自动刷新 → 校验 `q`/周期/首行。纯 DOM 赋值写不进 React（value tracker 不认）；`dom_cua_type` 偶发不写值，必须读 DOM 校验 `value`；坐标批量点击 + CTRL+A 会全选整页文本，输入框不变，不得使用。连续用完全相同的 sleep 等待会触发工具链循环保护并被强制中止，应变化等待时长或直接读 DOM/截图。
+8. Ozon 站内仅精确命中查询词的那一行可抄录；返回相似长尾词或空结果时写 `no_exact_match`，不得挪用邻近行数值。若返回的是宽匹配长尾词（如输入 `фильтр bambu lab h2d` 只命中一条 `набор 2 шт...`），同样按 `no_exact_match` 处理，不得当作该词的买家数。
+8b. **后台均价是单位混合均值（2026-11-26 新增）**：掺入小规格装，`филамент pla` 2,190₽ 中混有 250 g 装（真实 1 kg 为 2,414–2,606₽）。禁止用后台均价反推单价或成本。"展示商品数"也不等于前台竞争密度。"下载"按钮点击后不落盘，不得依赖导出。
 9. Wordstat 频次只取 Phrasing/Top queries 表格首行 `Number of queries`；标题中的 `along with ... : N` 是共同搜索词数量，不是频次。`No impression data` 或空结果写 `UNVERIFIED` 并截图，禁止写 0。
 10. 页面批量解析或视图切换结果不稳定时，以可见截图为唯一真相源；不得用残留 DOM 值或未确认解析结果填表。
 11. 绝对起止日期不可见时，先把三个选项交给用户拍板：严格判 `UNVERIFIED` / 接受相对窗口加抓取日 / 由用户提供绝对日期。未获决定前停在 `BLOCKED.md`，不自行采用相对窗口，不编造日期。
