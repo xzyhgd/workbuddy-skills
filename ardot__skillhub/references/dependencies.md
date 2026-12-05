@@ -49,7 +49,7 @@
 
 Ardot MCP 工具可能以多个命名空间暴露，例如 `mcp__ardot__*` 与 `mcp__ardot-design__*`。
 
-实测遇到过：`mcp__ardot__*` 调用返回 `NO_ADAPTER: No adapter found for routeKey ...`（路由失效），但同一时刻 `mcp__ardot-design__*` 命名空间是活跃可用的。
+常见情况：`mcp__ardot__*` 调用返回 `NO_ADAPTER: No adapter found for routeKey ...`（路由失效），而同一时刻 `mcp__ardot-design__*` 命名空间可用。
 
 处理顺序：
 

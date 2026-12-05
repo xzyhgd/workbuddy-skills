@@ -5,8 +5,8 @@
 用户：
 
 ```text
-我刚画完登录流程的 5 屏：默认态 / 输入态 / 校验失败 / 加载中 / 成功。
-帮我在 Ardot 上排成一个 review board，链接发给产品。
+登录流程 5 屏：默认态 / 输入态 / 校验失败 / 加载中 / 成功。
+在 Ardot 上排成 review board，返回链接。
 ```
 
 执行：
@@ -30,7 +30,7 @@
 用户：
 
 ```text
-https://ardot.tencent.com/file/xxx?node_id=70%3A30 帮我把这个画布里的内容排版一下
+https://ardot.example.com/file/xxx?node_id=70%3A30 帮我把这个画布里的内容排版一下
 ```
 
 执行：
@@ -79,20 +79,20 @@ https://ardot.tencent.com/file/xxx?node_id=70%3A30 帮我把这个画布里的�
 用户：
 
 ```text
-我有 4 个页面：列表页、详情页（文件管理模块），加上创建分享链接、权限设置（分享管理模块）。排成一个展示区，模块之间用分隔线区分。
+我有 4 个页面：列表页、详情页（A 模块），加上创建链接、权限设置（B 模块）。排成一个展示区，模块之间用分隔线区分。
 ```
 
 执行：
 
 1. `fetch_editor_state` 定位当前页面。
-2. 第 2 步（分组）：用户显式给出两个模块维度（文件管理 / 分享管理），单 group 内跨模块并列，可跳过确认。
+2. 第 2 步（分组）：用户显式给出两个模块维度（A / B），单 group 内跨模块并列，可跳过确认。
 3. 第 3 步（轴向）：4 个整页稿同 group 内两模块并排 → ROW；预估 `outerWidth` 在阈值内。
 4. 生成：
-   - outer：`产品团队_网盘·关键链路强化·衍生展示区`
-   - titlebar：`Product Desktop` / `网盘关键链路` / `2026.7.1`
-   - subtitle：`desktop · 网盘文件管理与分享链路`
-   - group：`文件管理与分享`
-   - 4 个 cell columns，顺序：列表页、详情页、`[column divider]`、创建分享链接、权限设置
+   - outer：`示例团队_示例业务·模块对照·衍生展示区`
+   - titlebar：`Product App` / `模块链路` / `2026.7.1`
+   - subtitle：`desktop · 两模块操作流程`
+   - group：`模块对照`
+   - 4 个 cell columns，顺序：列表页、详情页、`[column divider]`、创建链接、权限设置
    - column divider：在「详情页」与「创建分享链接」之间插 1 条 `RECTANGLE + width:1 + height:"fill_container"`（自动撑满行高）；同一模块内两 cell 之间不加线。
    - outer frame 默认 100px 圆角。
 5. `batch_read` 校验：divider 的 `absoluteBoundingBox.height` ≥ 相邻 cell 最大高度 95%（确认拉通到底，无「只显示上半段」）。

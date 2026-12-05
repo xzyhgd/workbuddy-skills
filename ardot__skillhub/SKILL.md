@@ -1,8 +1,8 @@
 ---
 name: ardot-showcase-autolayout
-version: 1.0.14
+version: 1.0.15
 agent_created: true
-description: 用于在 Ardot 中把多个已有画板自动编排成可交付的衍生展示区。适合多状态对照、设计评审看板、流程演示、角色/设备矩阵。也可作为 CodeBuddy + Ardot AI 设计工作流的收尾节点，将 AI 生成的零散画板自动整理成结构化展示区并输出可分享链接。当用户要把已有画板排成对照/评审/演示展示区时触发；不生成画板内部 UI、不导出 PDF/PNG、不跨多个 Ardot 文件编排，这类请求不要用本技能。
+description: 用于在 Ardot 中把多个已有画板自动编排成可交付的衍生展示区。适合多状态对照、设计评审看板、流程演示、角色/设备矩阵。可在 CodeBuddy 或 WorkBuddy 中使用，作为 Ardot AI 设计工作流的收尾节点，将 AI 生成的零散画板自动整理成结构化展示区并输出可分享链接。当用户要把已有画板排成对照/评审/演示展示区时触发；不生成画板内部 UI、不导出 PDF/PNG、不跨多个 Ardot 文件编排，这类请求不要用本技能。
 ---
 
 # 衍生展示区自动编排

@@ -1,6 +1,6 @@
 {
   "$schema": "ardot-showcase-autolayout preset config v1",
-  "$version": "1.0.14",
+  "$version": "1.0.15",
   "$themeAliases": {
     "dark-review": [
       "深色",

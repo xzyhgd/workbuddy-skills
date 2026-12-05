@@ -56,7 +56,7 @@
 2. **Titlebar 自身子节点左对齐**：`counterAxisAlignItems = MIN`。不设或设成 CENTER → title row 与 subtitle 会整体居中，相对下方内容偏移。
 3. **Title row 内部文字靠左聚拢**：`primaryAxisAlignItems = MIN` + `layoutAlign = MIN`。不设 → 三段文字可能被拉成两端对齐或居中，日期段跑到右侧。
 
-> 历史教训："标题和内容没按规则排、歪掉"几乎都是上面第 2/3 条缺失导致的。生成后必须用 `batch_read` 复查 title row 与第一个 group label 的 `absoluteBoundingBox.x` 是否一致（容差 ±1px）。
+> 标题歪斜多因第 2/3 条缺失。生成后用 `batch_read` 复查 title row 与第一个 group label 的 `absoluteBoundingBox.x` 一致（容差 ±1px）。
 
 ### L1 — Titlebar FRAME
 
@@ -115,8 +115,8 @@ Title TEXT 默认（实测：PingFang SC 在 96px 及以上中文会被 Ardot �
 示例：
 
 ```text
-desktop · WorkBuddy 中调用网盘链路
-web · 官网购买页流程
+desktop · 产品内调用主流程
+web · 结算链路流程
 mobile + desktop · 登录链路设计稿
 ```
 

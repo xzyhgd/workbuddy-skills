@@ -37,7 +37,7 @@ Titlebar 三段顺序固定为：**产品 / 主题 / 日期**。日期永远放�
 | 段 | 内容 | 默认字号（按语言统一） | 默认颜色 |
 |---|---|---:|---|
 | 1 | `<product>` 产品/项目名，例如 `Product Mobile` | 中文 `72` / 英文数字 `96` | 当前 preset 主前景色 |
-| 2 | `<topic>` 当前 showcase 主题，例如 `官网流程总览` | 中文 `72` / 英文数字 `96` | 当前 preset 主前景色 |
+| 2 | `<topic>` 当前 showcase 主题，例如 `主流程总览` | 中文 `72` / 英文数字 `96` | 当前 preset 主前景色 |
 | 3 | `<date>` 日期，使用 `YYYY.M.D` | 中文 `72` / 英文数字 `96`（与段1/2 同字号，保证对齐） | 当前 preset 弱化前景色 |
 
 > 字号按标题主语言统一取：中文 `72`（Ardot ≥96px 中文会裁切），纯英文/数字可到 `96`。与 `references/skeleton-spec.md` §L2 一致。 |
@@ -67,17 +67,17 @@ Titlebar 三段顺序固定为：**产品 / 主题 / 日期**。日期永远放�
 正确：
 
 ```text
-desktop · WorkBuddy 中调用网盘链路
-web · 官网购买页流程
+desktop · 产品内调用主流程
+web · 结算链路流程
 mobile + desktop · 登录链路设计稿
 ```
 
 错误：
 
 ```text
-desktop · 3 屏对照（WorkBuddy 中调用网盘链路）
+desktop · 3 屏对照（产品内调用主流程）
 screens · 3 屏对照
-web · 官网流程总览（官网流程总览）
+web · 主流程总览（主流程总览）
 ```
 
 ## Subtitle 变体（组件库 / 设计系统）
