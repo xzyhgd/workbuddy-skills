@@ -1,7 +1,7 @@
 ---
 name: ozon-product-research
 description: "用于研究 Ozon 俄罗斯站跨境配件与耗材的真实需求、可争夺供给缺口、履约、兼容与首测单位经济；当用户说“这个配件在 Ozon 能不能卖”“零评论是不是蓝海”“帮我先验证需求和利润”时使用。"
-version: 1.2.0
+version: 1.2.1
 agent_created: true
 ---
 

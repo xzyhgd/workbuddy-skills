@@ -1,7 +1,7 @@
 ---
 name: ozon-social-demand-gap
 description: "This skill should be used when researching product opportunities, supply gaps, buyer pain points, pricing, or SKU priorities for Ozon Russia, especially 3D-printing printers, consumables, accessories, and adjacent aftermarket categories. It enforces a verifiable workflow so that low review counts are not mistaken for genuine white space."
-version: 2.40.1
+version: 2.40.2
 display_name: "Ozon 社媒—供给缺口反向选品"
 display_name_en: "Ozon Social Demand-Gap Sourcing"
 visibility: "public"
@@ -1888,10 +1888,10 @@ G5 不是事后复盘附录，而是 G0–G4 预测的验收门。D0 建基线�
    - **铁律：前台取货架也用「单母词」，与后台 `all-queries` 母词词族法一致。** 精确多词短语排名在境外 IP + 未登录环境下取不到，记 `unavailable_not_zero`，**不得写「货架空白 / 无需求 / 0 评不可进前 8」**。
    - **判「通道死」前先做两步验证**：搜一个单词母词 + 一个非本类目对照词（`молоток`）。两者都出商品 → 通道正常，此前空结果是多词导致；两者都空 → 才是通道失效。
    - 类目预测容器可能是错类目（`k1c` → `Офисная техника`），但搜索词仍生效、结果仍以目标品类主导，不影响取数。
-2. **俄文查询禁止用 `cua_type`**：会串字（`принтера`→`принтрера`）。俄文一律用 `urllib.parse.quote` 生成百分号编码 URL 后 `tab_goto`。首页搜索框需 `click→CTRL+A→type→Enter` 四步组合，单独 `cua_type` 常写不进 React。
+2. **前台（ozon.ru）俄文查询禁止直接 `cua_type`**：会串字（`принтера`→`принтрера`）。前台俄文用 `urllib.parse.quote` 生成百分号编码 URL 后 `tab_goto`；首页搜索框需 `click→CTRL+A→type→Enter` 四步组合，单独 `cua_type` 常写不进 React。**边界（2026-12-04 修正）**：这条只限**前台搜索框**；**后台 `seller all-queries` 输入框可正常输入俄文**，走避坑 5 的输入框法（先 CTRL+A 清除）。二者不要混用，不得再把「前台串字」泛化成「后台俄文 0 写入」。
 3. **匿名会话必须先设收货地址**（Москва, Тверская 6 стр. 1），否则跨境商品全部不显示，会被误记为"无供给"。
 4. **类目页残留筛选 chip 会导致空结果**，先点 `Сбросить фильтры`。但注意：SEO 落地页（如 `/category/hotend-dlya-3d-printera/`）的 chip 是页面自带的当前类目，重置会跳走，此时改用单母词搜索更可靠。
-5. **后台 `all-queries` 输入纪律**：DOM 点 input → CTRL+A → `cua_type` 真实键盘输入 → 等自动刷新 → 校验 `q`、周期、首行数据。纯 DOM 赋值写不进 React（value tracker 不认）；`dom_cua_type` 偶发不写值，必须读 DOM 校验 `value`；坐标批量点击 + CTRL+A 会全选整页文本，输入框不变。新会话首个词可能返回全站热词表（q 为空），必须校验后作废。
+5. **后台 `all-queries` 输入纪律（2026-12-04 用户现场演示，输入框法为首选，优先于 URL 参数法）**：`dom_cua_click(input node_id)` → `cua_keypress CTRL+A` **先清除** → `cua_type` 输入 → **重读 DOM 验 `input.value` 已变** → 等页面自动刷新 → DOM 出现 `<a href=".../search/?from_global=true&text=...">` 词链接 → 截图读全列 → 校验 `q`、周期、首行数据。用户原话：「这个输入框清除后再输入，等待以后就会自动刷新数据出来」。**必须先清除再输入**：直接 type 不清除会假写入（`value` 不变），这是此前「俄文写不进」的真正根因；**没验 value 就截图 = 白做**。纯 DOM 赋值写不进 React（value tracker 不认）；坐标批量点击 + CTRL+A 会全选整页文本，输入框不变。URL 参数法（`?query=<百分号编码>` + `tab_goto`）对同一词返空时，输入框法仍有效；通道疲劳时两者都空才记 `unavailable_zero`。新会话首个词可能返回全站热词表（q 为空），必须校验后作废。
 6. **后台"均价"是单位混合均值**：掺 250 g / 小规格装，禁止用均价反推单价（实测 `филамент pla` 2,190₽ 掺 250 g 装，1 kg 真实价 2,414–2,606₽）。"展示商品数"≠前台竞争密度（PTFE 后台 26 商品，前台首屏仅 3 张）。"下载"按钮点击后不落盘，不要依赖导出。
 7. **Seller API 只读拉本店商品**：国内域 `https://api-seller.ozonru.cn`，`POST /v3/product/list` + `POST /v3/product/info/list`；凭据从已存在的 `.env` 读入内存，绝不写入快照或日志。类目树用 `POST /v1/description-category/tree`（v2 返回 404），字段名为 `category_name` / `type_name`。
 8. **定价前必须开竞品卡核「到手价 + 配置 + 库存」（2026-11-26 最大教训）**：K1C 陶瓷热端按 1,500–1,700₽ 假设价算出净利 +49~68¥、判 P2 优先；实开 SKU `5916213704` 发现真实价 **872₽** 且含散热器+5喷嘴+硅脂+扳手、70g、99 件、广东仓、0 评，重算净利仅 **+3.2~+13.9¥**、对标配置直接亏损 → 判决降为「不备货」。**2026-11-26 21:10 校验修正**：872₽ 是单卡促销锚，不是市场价；项目自己的三路证据指向 950–1 500₽，判决改回 **P2 候选**（纸面 +12~+55¥，COGS 未核；K1 Max 词中位仅 597₽）。不得把「+3.2~+13.9¥ → 不备货」当定论。
@@ -2167,7 +2167,7 @@ G5 不是事后复盘附录，而是 G0–G4 预测的验收门。D0 建基线�
     - **本轮适用（v2.40.1 更新）**：截至 2026-11-26 的 **9 345,67 ₽** 只用于累计费用监控；11-14 / 11-18 两张 POSTING 均无广告归因字段，且 11-19~11-27 零新增成交，n 仍为 1，不能生成新的 CPA 单点值。**实证**：11-18 首查 0 行、次日回补 10 行 ⇒ 末日 0 只能标 T+1 待复核；11-27 当日 0 行同样按待复核处理。**9 天内费用 +3 626,07 ₽、分母不动是风险信号，不是 CPA 读数。**
 
 43. **React 受控输入防抖等待、跨品类类目锁死与长尾词语义漂移（2026-11-11 实测）**：
-    - **坑 1：all-queries 的 React 受控输入必须等防抖**。在 Ozon 7 天搜索词报表（`all-queries`）中，直接以 `input.value = q` 赋值不会触发 React 内部状态更新；用 `bsk fill` 输入后，必须保留 **5–7 秒的防抖网络等待（sleep 5–7s）**，表格才会自动向后台请求并渲染新词族，按 Enter 键反而可能触发全局刷新导致输入丢失。使用 `_qbatch.sh` 时必须保留 `sleep 7`。
+    - **坑 1：all-queries 的 React 受控输入必须等防抖**。在 Ozon 7 天搜索词报表（`all-queries`）中，直接以 `input.value = q` 赋值不会触发 React 内部状态更新；用 `bsk fill` 输入后，必须保留 **5–7 秒的防抖网络等待（sleep 5–7s）**，表格才会自动向后台请求并渲染新词族，按 Enter 键反而可能触发全局刷新导致输入丢失。使用 `_qbatch.sh` 时必须保留 `sleep 7`。**2026-12-04 补充**：WorkBuddy 浏览器工具链走避坑 5 的输入框法（先 CTRL+A 清除 → type → 验 value → 等自动刷新 → 词链接出现），不要用固定 sleep 循环（会触发工具链保护）；**恢复窗口只够约 3–4 次导航**，每词最多读 3 次 DOM，无词链接立刻回跑对照词，别耗在三词过度收窄词上。
     - **坑 2：ozon-bestsellers 跨类目检索时旧类目筛选锁死**。在 28 天热销报表中，前序调研选中的类目（如 `Hobbies / 3D打印笔配件`）会作为全局状态常驻。切换至跨品类（如咖啡配件、模拟赛车、工具转接件）时，若不先显式点击清除该 active 筛选控件（`button[data-active="true"] > div.s3c134-a6`），会导致搜索词被锁在完全不相干的类目树内，产生“查无此物”的严重假零，误杀真实爆品。
     - **坑 3：俄语长尾词面跨行业歧义污染**。跨类目搜索通用词时极易产生严重语义漂移：如 `сотовый стол`（蜂窝板）若不加 `лазер` 会 100% 召回厨房不锈钢蜂窝水槽；`холдер 54` 若不加品类限制会召回吸入器与电视挂架。必须在提取表格行后，先核对 `Категория`（类目）和商品标题，剔除跨行业假信号。
     - 与铁律六十五合读：这条是跨品类型号级选品的取数层护栏；只有清空旧类目、防抖取全词族、剔除跨行业污染，才能拿到真实的 7 天与 28 天成交基准。
