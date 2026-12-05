@@ -1,79 +1,70 @@
 # 环境配置与恢复指南
 
-本 Skill 支持两种工作方式：
-
-1. **离线证据分析**：用户提供候选、截图、导出、PDP 信息和供应商资料；不需要登录 Ozon。
-2. **人工浏览器辅助读取**：用户在自己的浏览器中登录 Ozon Seller Portal，Skill 仅基于可见页面或用户导出的材料分析；不保存密码、Cookie 或令牌。
-
-运行前先执行：
+使用离线证据、人工浏览器辅助读取或可选只读 Seller API；这些能力独立降级。只读环境检查不登录、不安装、不联网、不输出凭据、不写任何文件。
 
 ```text
 python scripts/check_environment.py
+python scripts/check_environment.py --workspace-root <用户确认项目目录> --probe-results <项目内脱敏状态JSON> --evidence-dir <项目内已存在证据目录>
 ```
 
-需要同时检查人工浏览器状态或证据目录时，由可信宿主提供脱敏探测状态，或在项目目录中指定证据目录。环境检查不登录、不安装、不改配置、不输出凭据值。
+项目根默认当前工作目录；相对输入路径始终相对当前工作目录，而不是--workspace-root，跨目录运行优先传项目内绝对路径。只检查指定文件/目录，不扫描个人目录；拒绝项目外、含..的路径分量、软链接/junction/重解析点、超限输入。probe最大64KiB，读取最多65537字节后拒绝超限；只允许 browser_session、human_browser_session（兼容别名）、seller_api_readonly，值仅 ready/missing/unavailable/unknown；不接收Key、Cookie、密码、账号或完整响应。重复JSON键、未知字段或冲突别名会整份拒绝，输出仅错误类别、不回显原内容。路径与文件身份检查降低竞态风险，但不是操作系统级隔离，不用于处理可被敌对进程并发替换的文件。
+
+```json
+{"browser_session":"ready","seller_api_readonly":"missing"}
+```
+
+此示例是状态输入不是在线授权证明。overall使用 ready/partial/needs_setup/unavailable；逐项状态另列。可选API缺失不阻断离线或浏览器功能。Windows目录权限检查不证明实际写入成功；证据实际保存后才可称已落盘。
 
 ## python-runtime
 
-- 用途：运行只读环境检查器；支持离线证据整理与本地结构化检查。
-- 支持版本：Python 3.10 或更高版本。
-- 官方主页：https://www.python.org/
-- 官方文档：https://docs.python.org/3/using/windows.html
-- 下载地址：https://www.python.org/downloads/
-- 登录网址：不需要。
-- 凭据入口：不需要。
-- 配置步骤：
-  1. 从 Python 官方下载页安装 Python 3.10 或更高版本。
-  2. 在终端执行 `python --version`，确认版本符合要求。
-  3. 执行 `python scripts/check_environment.py`，确认检查器可运行。
-- 凭据存储：不适用。
-- 验证方式：只读取 Python 版本；不访问网络。
-- 过期、权限、额度处理：不适用；版本过低时升级 Python 后重新检查。
-- 轮换和撤销：不适用。
-- 核验日期：2026-11-19。
+- 官方主页 https://www.python.org/ ，文档 https://docs.python.org/3/using/windows.html ，下载 https://www.python.org/downloads/ 。无账号/凭据。
+- 安装Python≥3.10；执行版本检查再运行上面命令。Windows若python是Microsoft Store占位别名，使用已安装解释器完整路径或官方py启动器，不把壳返回0当执行成功。
+- 检查标准库与本地版本，不安装第三方依赖，不读取私密环境变量。无轮换/撤销要求；版本低只补运行时。
 
 ## ozon-browser-session
 
-- 用途：读取用户自己已登录的 Ozon Seller Portal 页面、前台 PDP 和履约信息。
-- 官方主页：https://seller.ozon.ru/
-- 官方文档：https://docs.ozon.ru/global/
-- 登录网址：https://seller.ozon.ru/
-- Token/Key/OAuth 入口：本模式不需要提供 Token 或 API Key。
-- 登录后路径：Seller Portal → Analytics → 按当前研究选择搜索分析或热销商品报表；前台 PDP 使用对应商品 URL。
-- 权限与 scope：只需要用户账户本来拥有的页面访问权限；不额外授权、不索取管理员权限。
-- 配置步骤：
-  1. 在用户自己的浏览器中访问官方登录页并完成登录。
-  2. 打开所需报表或 PDP，确认查询词、统计窗口、筛选条件和核验城市可见。
-  3. 保存或提供包含上述上下文的原始截图、导出或文本快照。
-  4. 若出现 Qrator、Captcha、滑块、307 后转 403 或其他人机验证，停止自动化读取，由用户手动完成验证后重新检查。
-- 凭据存储：密码、Cookie、会话和令牌只留在用户自己的浏览器或 Ozon 官方系统；不得粘贴到对话、Skill 文件、脚本或日志。
-- 验证方式：人工浏览器中目标报表或 PDP 正常打开，且能记录查询词、筛选、窗口和页面时间。
-- 过期、权限、额度处理：登录失效时在官方登录页重新登录；权限不足时由账户管理员在 Ozon 官方后台处理；服务故障时改用用户导出的材料并标“部分验证”。
-- 轮换和撤销：在 Ozon Seller Portal 的账号安全或会话管理页面退出不需要的会话；页面名称以官方当前界面为准。
-- 核验日期：2026-11-19。
+- 官方主页/登录 https://seller.ozon.ru/ ，国内入口 https://seller.ozonru.cn/app 。文档 https://docs.ozon.ru/global/ ，国内文档 https://docs.ozonru.cn/global/ 。无需提供Token。
+- 进入分析 → 销售什么 → 搜索查询，准确路径 `/app/analytics/what-to-sell/all-queries`。国际/国内完整入口分别为 `https://seller.ozon.ru/app/analytics/what-to-sell/all-queries` 与 `https://seller.ozonru.cn/app/analytics/what-to-sell/all-queries`。
+- 用户自己的浏览器登录；只用账户已有读取权限，不索取管理员角色、不更改设置。记录查询、实际输入、窗口、筛选、城市与时间，截图全列。
+- 点击输入框全选清除后输入，检查值已变，再等结果。非付费仅“时期7天”等相对窗先请用户确认，记7d_relative与决定，不编造日期。
+- 页面可见与脱敏ready状态分别记录；本地脚本不能证明实时登录。PDP读取不默认“必须未登录”，使用用户正常会话，不创建新身份规避访问限制。
+- 密码、Cookie与令牌仅保留浏览器/官方系统；过期由用户官方重登，权限不足请管理员处理。撤销在账户安全/会话管理中退出不需要会话。
+- 403、Qrator、Captcha、滑块或自增重定向停止自动读取，由用户处理人工会话或提供导出；不换代理、域名或关闭保护绕过。
+
+## seller-api-readonly（可选）
+
+- 官方主页/登录/Key入口 https://seller.ozon.ru/ ，国内 https://seller.ozonru.cn/app 。进入设置 → API keys，具体菜单以用户账户现役界面为准。官方文档 https://docs.ozon.ru/global/ 。
+- API基础地址国际 https://api-seller.ozon.ru ，国内 https://api-seller.ozonru.cn 。国内入口是常规服务地址，不是绕过访问控制的方案；已遭明确拒绝即停止受影响读取。
+- 用户在后台建立最小权限密钥，存用户批准的安全存储/可信宿主，勿贴到对话。宿主独立实施端点白名单；若账户不能细分API权限，要披露并确认额外风险，不宣称真正只读密钥。
+- 白名单仅 `POST /v3/product/list` 与 `POST /v3/product/info/list`，用于本店目录、标题、规格、价格/佣金可见字段。HTTP POST不代表写操作；运行前核对现役版本。接口未提供某字段时unknown，不尝试未授权端点。
+- 不读取竞品私有成交，不以本店目录反推全市场。禁止商品导入、改价、库存修改、归档、订单处理、创建仓库、变更配送方式。
+- 本地check_environment只接收seller_api_readonly脱敏状态，不读Key、不发送请求。可信宿主做最小在线探测并保留无凭据结果，状态与数据可用性分别验证。
+- 认证失效/配额异常/权限不足/端点变更改用商品导出。轮换或撤销在官方API keys；不自动扩大权限、不回显请求凭据。
+- 配置说明结构检查适用于1.3.0；官方账户权限菜单和端点当前可用性未在本轮线上实测，真实运行前由用户/授权宿主确认，不能以本文宣称配置已完成。
 
 ## evidence-directory
 
-- 用途：保存候选证据包、原始快照、PDP、供应商资料与经济模型。
-- 官方主页：https://www.workbuddy.cn/docs/workbuddy/Overview
-- 官方文档：https://www.workbuddy.cn/docs/workbuddy/Overview
-- 登录网址：不需要。
-- 凭据入口：不需要。
-- 配置步骤：
-  1. 选择用户确认的项目内目录，不使用个人目录、系统目录或未授权路径。
-  2. 按 `evidence-schema.md` 创建候选目录和 `00_manifest.json`。
-  3. 保存原始快照、PDP、供应商规格、经济模型和 D0/D7/D28 记录。
-- 凭据存储：不适用。
-- 验证方式：只检查目录是否存在和可写；不创建、覆盖或删除文件作为环境检查的一部分。
-- 过期、权限、额度处理：目录不可写时只输出待保存清单，标记“部分验证”；恢复权限后再落盘并补齐路径。
-- 轮换和撤销：不适用。
-- 核验日期：2026-11-19。
+- 工作区参考 https://www.workbuddy.cn/docs/workbuddy/Overview ，无凭据。
+- 选用户确认项目内目录；按evidence-schema.md建立候选包。环境检查只测存在/权限，不试写。
+- 真实保存由获授权取证流程执行，原图不覆盖，来源/文件/事实互相关联，检查文件数量。
+- 不可写只交待保存清单并标部分验证；恢复权限后实际保存再更新状态。无轮换/撤销。
+
+## 费率与合规材料
+
+OGL官方 https://global-help.ozon.com/zh/commissions/ozon-fees/ogl-rates?region=CHN ，国内 https://global-help.ozonru.cn/zh/commissions/ozon-fees/ogl-rates?region=CHN 。佣金 https://global-help.ozon.com/zh/commissions/ozon-fees/commissions?region=CHN 。物流计算 https://globalcalculator.ozonru.cn 。准确入口不等于本轮已读取；不可达时用用户后台原图/正式通知，参数记unknown或estimated。
+
+费用和税制唯一入口current-parameters.md。需核验账户原始通知、有效合同、逐SKU费率、佣金基数和首期结算；不拿搜索摘要或第三方转载冒充官方。保护价、改价、采购、上架、物流归档均非本研究权限，另行批准后由执行流程处理。
 
 ## 功能级降级
 
-| 功能 | 失败条件 | 降级方式 | 用户补充 | 限制与证据标签 | 恢复方式 | 停止条件 |
-|---|---|---|---|---|---|---|
-| 平台数据读取 | 未登录、权限不足、服务错误、人机验证 | 分析用户提供的截图、导出或人工读数 | 查询词、窗口、筛选、时间与快照 | 不确认实时状态；标“部分验证” | 恢复人工登录会话后重检 | 无材料却要求需求或成交结论 |
-| PDP 核验 | 页面不可读、动态加载失败、无实体绑定 | 保留候选和待补证清单 | PDP URL、规格、包装、ETA、发货地截图 | 不推断规格与兼容；标“未验证” | 获得可访问 PDP 后重跑 G2/G3 | 要求采购或单点利润但无 PDP |
-| 证据落盘 | 无写入权限或用户拒绝保存 | 输出目录、manifest 和文件清单 | 可写项目目录或对话内记录确认 | 不声称证据包已完成；标“部分验证” | 提供目录后保存并补路径 | 要求审计包但没有任何存储位置 |
-| 环境检查 | Python 缺失或版本低 | 人工记录可用条件和缺口 | 用户提供版本或材料 | 不给正式 ready 结论；标“部分验证” | 安装兼容 Python 后重检 | 用户要求正式环境验证 |
+| 功能 | 失败条件 | 降级/用户补充 | 限制标签 | 恢复与停止 |
+|---|---|---|---|---|
+| 离线分析 | 无候选或材料 | 只给框架，等待候选/PDP/截图 | 未验证 | 有材料重评；无材料不出需求/采购判断 |
+| 本店SKU读取 | 可选API未配置或失效 | 用户导出/原图 | 部分验证 | 官方修复授权；无商品证据不推规格/费率 |
+| 平台需求 | 未登录、权限/服务异常、相对窗未确认 | 用户截图/导出，先确认窗口 | 部分验证、unavailable_not_zero | 人工恢复或补证；无成交材料不确认需求 |
+| PDP/竞争池 | 页面不可读或实体缺失 | URL、规格、包装、库存、ETA原图 | 未验证 | 重跑G2/G3；无实体不采购或给单点利润 |
+| 参数/法规 | 官方不可读、日期/基数冲突 | 现役合同/账户通知/结算，双口径压力测试 | estimated/unknown | 澄清后重算；关键项不明不让G4通过 |
+| 证据落盘 | 无项目权限或用户拒绝 | 文件清单、待保存结构 | 部分验证 | 实际保存重核；不声称完整审计包 |
+| 环境检查 | 运行时缺失/版本低 | 人工记录条件 | 部分验证 | 补兼容运行时重检；不声称ready已验证 |
+
+核验日期仅描述本指南结构复核：2026-12-05；不代表在线账号、Key、菜单、平台权限或全部法规已验证。
